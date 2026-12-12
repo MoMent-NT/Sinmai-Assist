@@ -14,6 +14,8 @@ public class UserDataPanel
     private static UserData _player1 = null;
     private static UserData _player2 = null;
     private static bool _isNewItem = false;
+    private static string _batchMinId = "";
+    private static string _batchMaxId = "";
     
     private enum CollectionType
     {
@@ -68,6 +70,19 @@ public class UserDataPanel
         }
         GUILayout.EndHorizontal();
         
+        GUILayout.Label("Batch Unlock", MainGUI.Style.Title);
+        GUILayout.BeginHorizontal();
+        GUILayout.Label("Range", MainGUI.Style.Text, GUILayout.Width(50));
+        _batchMinId = GUILayout.TextField(_batchMinId, GUILayout.Width(88));
+        GUILayout.Label("-", MainGUI.Style.Title, GUILayout.Width(15));
+        _batchMaxId = GUILayout.TextField(_batchMaxId, GUILayout.Width(88));
+        if (GUILayout.Button("Add", MainGUI.Style.Button, GUILayout.Width(50)))
+        {
+            BatchUnlockMusic(0, _batchMinId, _batchMaxId);
+            BatchUnlockMusic(1, _batchMinId, _batchMaxId);
+        }
+        GUILayout.EndHorizontal();
+
         GUILayout.Label("MaiMile", MainGUI.Style.Title);
         GUILayout.BeginHorizontal();
         GUILayout.Label("MaiMile", new GUIStyle(MainGUI.Style.Text){fixedWidth = 50});
@@ -162,6 +177,51 @@ public class UserDataPanel
         catch (Exception e)
         {
             GameMessageManager.SendMessage((int)index,$"Unknown error");
+            MelonLogger.Error(e);
+        }
+    }
+
+    private static void BatchUnlockMusic(long index, string minInput, string maxInput)
+    {
+        try
+        {
+            var userData = Singleton<UserDataManager>.Instance.GetUserData(index);
+            if (userData == null || userData.IsGuest())
+            {
+                GameMessageManager.SendMessage((int)index, "Guest Account\nUnable to unlock music");
+                return;
+            }
+            if (!int.TryParse(minInput, out int minId) || !int.TryParse(maxInput, out int maxId)
+                || minId < 0 || maxId < 0)
+            {
+                GameMessageManager.SendMessage((int)index, "Invalid ID range");
+                return;
+            }
+            if (minId > maxId) (minId, maxId) = (maxId, minId);
+
+            var ids = Singleton<DataManager>.Instance.GetMusics()
+                .Where(song => song.Key >= minId && song.Key <= maxId && song.Value != null)
+                .Select(song => song.Key)
+                .OrderBy(id => id);
+            int unlocked = 0;
+            foreach (int id in ids)
+            {
+                if (!userData.IsUnlockMusic(UserData.MusicUnlock.Base, id))
+                {
+                    if (userData.AddUnlockMusic(UserData.MusicUnlock.Base, id)) unlocked++;
+                }
+                else if (!userData.IsUnlockMusic(UserData.MusicUnlock.Master, id))
+                {
+                    bool master = userData.AddUnlockMusic(UserData.MusicUnlock.Master, id);
+                    bool reMaster = userData.AddUnlockMusic(UserData.MusicUnlock.ReMaster, id);
+                    if (master || reMaster) unlocked++;
+                }
+            }
+            GameMessageManager.SendMessage((int)index, $"Batch Unlock\n{minId} - {maxId}\nUnlocked: {unlocked}");
+        }
+        catch (Exception e)
+        {
+            GameMessageManager.SendMessage((int)index, "Batch Unlock failed");
             MelonLogger.Error(e);
         }
     }
