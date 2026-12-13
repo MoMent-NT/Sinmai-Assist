@@ -1,92 +1,96 @@
 ﻿common:
-  unityLogger: # Unity日志
-    enable: false # 是否启用
-    printToConsole: false # 是否输出到控制台
-  autoBackupData: false # 自动备份玩家数据
+  unityLogger:
+    enable: true # 将 Unity 日志写入 Unity.log
+    printToConsole: true # 同时将 Unity 日志输出到控制台
+  autoBackupData: false # 进入模式选择界面时自动备份玩家数据
   infinityTimer: false # 无限计时器
-  infinityTimerLegacy: false # 无限计时器(传统方案)
-  disableMask: false # 禁用遮罩
-  disableBackground: false # 禁用背景
-  showFPS: false # 显示FPS
-  singlePlayer: # 单人模式
-    enable: false # 是否启用
-    hideSubMonitor: false # 隐藏副屏
-  forceQuickRetry: false # 强制开启Freedom模式的快速重试功能
-  forwardATouchRegionToButton: false # 将触摸区域的操作转发到按钮
+  infinityTimerLegacy: false # 旧版无限计时器
+  disableMask: false # 隐藏遮罩
+  disableBackground: false # 隐藏背景
+  showFPS: true # 显示帧率
+  forceQuickRetry: false # 强制启用 Freedom 模式的快速重试
+  forwardATouchRegionToButton: false # 将 A 区触摸输入转发到对应按键
   skipFade: false # 跳过过场动画
-  skipWarningScreen: false # 跳过警告界面
-  quickBoot: false # 快速启动
+  skipWarningScreen: false # 跳过警告画面
+  quickBoot: false # 快速启动（当前版本未启用此功能）
   blockCoin: false # 禁用点数消耗
-  ignoreAnyGameInformation: false # 忽略之后所有的游戏公告信息提示
-  changeDefaultOption: false # 覆写游客模式默认设置
-  changeFadeStyle: false # 切换过场动画的样式（例如BUDDiES开启此选项后会使用BUDDiES PLUS的过场动画，BUDDiES PLUS开启此选项后会使用BUDDiES的过场动画）
-  networkLogger: # 网络日志
-    enable: false # 是否启用
-    printToConsole: false # 是否输出到控制台
-  customVersionText: # 自定义版本文本
-    enable: false # 是否启用
-    versionText: "" # 版本文本
-  dummyLogin: # 虚拟登录
-    enable: false # 是否启用
-    defaultUserId: 0 # 默认用户ID
-  customCameraId: # 自定义摄像头ID
-    enable: false # 是否启用
-    chimeCameraId: 0 # Chime摄像头ID
-    leftQrCameraId: 0 # 左侧二维码识别摄像头ID
-    rightQrCameraId: 0 # 右侧二维码识别摄像头ID
-    photoCameraId: 0 # 玩家摄像头ID
-  changeGameSettings: # 覆盖游戏的设置
-    enable: false # 是否启用
-    codeRead: false # 是否启用二维码识别(DX Pass)
-    iconPhoto: false # 是否启用拍摄头像功能
-    uploadPhoto: false # 是否启用拍摄纪念照上传
-    charaSelect: false # 是否启用角色选择界面
+  ignoreAnyGameInformation: false # 忽略游戏公告
+  changeDefaultOption: false # 使用 DefaultOption.yml 中的默认游玩选项
+  changeFadeStyle: false # 切换过场动画样式
+  singlePlayer:
+    enable: false # 启用单人模式
+    hideSubMonitor: false # 在单人模式下隐藏副屏
+  networkLogger:
+    enable: true # 记录网络日志
+    printToConsole: false # 同时将网络日志输出到控制台
+  customVersionText:
+    enable: false # 启用自定义版本文字
+    versionText: Sinmai-Assist # 显示的版本文字
+  dummyLogin:
+    enable: false # 启用虚拟登录
+    defaultUserId: 0 # 虚拟登录面板的默认用户 ID
+  customCameraId:
+    enable: false # 启用自定义摄像头 ID；虚拟登录开启时此项不生效
+    chimeCameraId: 0 # Chime 摄像头 ID
+    leftQrCameraId: 0 # 左侧二维码识别摄像头 ID
+    rightQrCameraId: 0 # 右侧二维码识别摄像头 ID
+    photoCameraId: 0 # 拍照摄像头 ID
+  changeGameSettings:
+    enable: false # 覆盖模式选择界面中的可用选项
+    codeRead: false # 启用二维码识别（DX Pass）
+    iconPhoto: false # 启用头像拍摄
+    uploadPhoto: false # 启用纪念照上传
+    charaSelect: false # 启用角色选择
 
 cheat:
-  autoPlay: false # 自动游玩 
-  fastSkip: false # 快速跳过
-  chartController: false # 铺面控制器(歌曲进度控制)
+  autoPlay: false # 自动游玩
+  # FastSkip 面板：Default 直接跳过，Custom 指定整数达成率，Advanced 自定义成绩并自动预览。
+  # Advanced 的 Achievement、DX Score、Combo 和 Max Combo 仅在面板中设置。
+  fastSkip: false # 启用快速跳过
+  chartController: false # 谱面控制器：暂停、快进、快退、标记时间点和重试
   allCollection: false # 解锁全部收藏品
   unlockEvent: false # 解锁全部活动
-  unlockMusic: # 解锁全部歌曲
-    enable: false # 是否启用
-    saveToUserData: false # 保存到用户存档
-  unlockMaster: # 解锁全部歌曲Master和ReMaster难度
-    enable: false # 是否启用
-    saveToUserData: false # 保存到用户存档
-  unlockUtage: # 解锁宴会场
-    enable: false # 是否启用
-    unlockDoublePlayerMusic: false # 强制解锁宴会场双人模式歌曲
+  # UserData 面板的 Unlock Music 和 Batch Unlock 不依赖下方的全曲解锁开关。
+  # Batch Unlock 按 ID 范围批量解锁并跳过 011879，单曲解锁不受影响。
+  unlockMusic:
+    enable: false # 解锁全部乐曲的基础难度
+    saveToUserData: false # 将基础难度的解锁记录写入玩家存档
+  unlockMaster:
+    enable: false # 解锁全部乐曲的 Master 和 Re:Master 难度
+    saveToUserData: false # 将 Master 和 Re:Master 的解锁记录写入玩家存档
+  unlockUtage:
+    enable: false # 解锁宴会场
+    unlockDoublePlayerMusic: false # 允许单人选择宴会场双人曲目
   resetLoginBonusRecord: false # 重置登录奖励记录
-  forceCurrentIsBest: false # 强制当前游玩成绩为新成绩(可能会对Best50造成改动)
-  setAllCharacterAsSameAndLock: false # 允许你设置5个相同的旅行伙伴并锁定设置（以队长为准）
-  rewriteLoginBonusStamp: # 重写每日登录奖励记录
-    enable: false # 是否启用
+  lockMapStock:
+    enable: false # 锁定跑图剩余距离
+    saveToUserData: false # 上传玩家数据时使用锁定的距离
+    lockValue: 999 # 锁定的距离值
+  forceCurrentIsBest: false # 将本次成绩设为最佳成绩，可能影响 Best 50
+  setAllCharacterAsSameAndLock: false # 将所有旅行伙伴设为队长角色并锁定
+  rewriteLoginBonusStamp:
+    enable: false # 覆盖登录奖励印章点数
     point: 0 # 登录奖励点数
-  lockMapStock: # 锁定跑图距离存量(未用完的距离缓冲)
-    enable: false # 是否启用
-    saveToUserData: false # 上传数据时也携带锁定的数值
-    lockValue: 999 # 锁定的距离数值
 
 fix:
-  disableEnvironmentCheck: false # 禁用运行环境检查
+  disableEnvironmentCheck: true # 禁用运行环境检查
   disableEncryption: false # 禁用加密
-  disableReboot: false # 禁用自动重启
-  disableIniClear: false # 禁止程序清除ini配置文件文件
-  fixDebugInput: false # 修复DebugInput
-  fixCheckAuth: false # 修复CheckAuth
+  disableReboot: true # 禁用自动重启
+  disableIniClear: true # 阻止程序清除 INI 配置文件
+  fixDebugInput: true # 修复 DebugInput
+  fixCheckAuth: false # 修复 CheckAuth
   forceAsServer: false # 强制以服务器模式运行
-  skipCakeHashCheck: false # 跳过Cake.dll Hash检查
-  skipSpecialNumCheck: false # 跳过特殊数字检查
+  skipCakeHashCheck: false # 跳过 Cake.dll 哈希检查
+  skipSpecialNumCheck: true # 跳过特殊数字检查
   skipVersionCheck: false # 登录时跳过版本检查
   restoreCertificateValidation: false # 恢复证书验证
-  rewriteNoteJudgeTiming: # 重写覆盖游戏音符判定 (如填10,则游戏内+1.0)
-    enable: false # 是否启用
-    adjustTiming: 0.0 # 音频延迟(单位:ms)
-    judgeTiming: 0.0 # 判定延迟(单位:帧)
+  rewriteNoteJudgeTiming:
+    enable: false # 覆盖音频和音符判定时机
+    adjustTiming: 0 # 音频偏移量（毫秒）
+    judgeTiming: 0 # 判定偏移量（帧）
 
 modSetting:
-  safeMode: false # 启用安全模式
-  showInfo: false # 显示信息
-  showPanel: false # 显示面板
-  maskTitleServerUrl: false # 遮挡标题服务器Url
+  safeMode: false # 启用安全模式，不加载模组补丁
+  showInfo: true # 显示模组版本、游戏版本和玩家信息
+  showPanel: true # 启动时显示模组面板
+  maskTitleServerUrl: true # 遮挡信息栏中的标题服务器地址

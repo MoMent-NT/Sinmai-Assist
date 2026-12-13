@@ -1,16 +1,13 @@
 ﻿common:
   unityLogger:
-    enable: false
-    printToConsole: false
+    enable: true
+    printToConsole: true
   autoBackupData: false
   infinityTimer: false
   infinityTimerLegacy: false
   disableMask: false
   disableBackground: false
-  showFPS: false
-  singlePlayer: 
-    enable: false
-    hideSubMonitor: false
+  showFPS: true
   forceQuickRetry: false
   forwardATouchRegionToButton: false
   skipFade: false
@@ -20,12 +17,15 @@
   ignoreAnyGameInformation: false
   changeDefaultOption: false
   changeFadeStyle: false
-  networkLogger:
+  singlePlayer:
     enable: false
+    hideSubMonitor: false
+  networkLogger:
+    enable: true
     printToConsole: false
   customVersionText:
     enable: false
-    versionText: ""
+    versionText: Sinmai-Assist
   dummyLogin:
     enable: false
     defaultUserId: 0
@@ -41,7 +41,7 @@
     iconPhoto: false
     uploadPhoto: false
     charaSelect: false
-    
+
 cheat:
   autoPlay: false
   fastSkip: false
@@ -58,35 +58,35 @@ cheat:
     enable: false
     unlockDoublePlayerMusic: false
   resetLoginBonusRecord: false
-  forceCurrentIsBest: false
-  setAllCharacterAsSameAndLock: false
-  rewriteLoginBonusStamp: 
-    enable: false 
-    point: 0
   lockMapStock:
     enable: false
     saveToUserData: false
     lockValue: 999
+  forceCurrentIsBest: false
+  setAllCharacterAsSameAndLock: false
+  rewriteLoginBonusStamp:
+    enable: false
+    point: 0
 
 fix:
-  disableEnvironmentCheck: false
+  disableEnvironmentCheck: true
   disableEncryption: false
-  disableReboot: false
-  disableIniClear: false
-  fixDebugInput: false
+  disableReboot: true
+  disableIniClear: true
+  fixDebugInput: true
   fixCheckAuth: false
   forceAsServer: false
   skipCakeHashCheck: false
-  skipSpecialNumCheck: false
+  skipSpecialNumCheck: true
   skipVersionCheck: false
   restoreCertificateValidation: false
   rewriteNoteJudgeTiming:
     enable: false
-    adjustTiming: 0.0
-    judgeTiming: 0.0
+    adjustTiming: 0
+    judgeTiming: 0
 
 modSetting:
   safeMode: false
-  showInfo: false
-  showPanel: false
-  maskTitleServerUrl: false
+  showInfo: true
+  showPanel: true
+  maskTitleServerUrl: true
