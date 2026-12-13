@@ -300,14 +300,21 @@
   <ItemGroup>
     <Compile Include="Attributes\EnableGameVersionAttribute.cs" />
     <Compile Include="BuildInfo.cs" />
+    <Compile Include="Cheat\AdvancedChart.cs" />
+    <Compile Include="Cheat\AdvancedSkip.cs" />
+    <Compile Include="Cheat\AdvancedTarget.cs" />
     <Compile Include="Cheat\AllCollection.cs" />
     <Compile Include="Cheat\AutoPlay.cs" />
     <Compile Include="Cheat\ChartController.cs" />
+    <Compile Include="Cheat\ComboLayout.cs" />
+    <Compile Include="Cheat\DxDomain.cs" />
     <Compile Include="Cheat\FastSkip.cs" />
     <Compile Include="Cheat\ForceCurrentIsBest.cs" />
     <Compile Include="Cheat\LockMapStock.cs" />
     <Compile Include="Cheat\ResetLoginBonusRecord.cs" />
     <Compile Include="Cheat\RewriteLoginBonusStamp.cs" />
+    <Compile Include="Cheat\ScoreEnvelope.cs" />
+    <Compile Include="Cheat\ScorePlanner.cs" />
     <Compile Include="Cheat\SetAllCharacterAsSameAndLock.cs" />
     <Compile Include="Cheat\UnlockEvent.cs" />
     <Compile Include="Cheat\UnlockMaster.cs" />

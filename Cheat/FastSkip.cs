@@ -20,13 +20,25 @@ internal class FastSkip
         Init, Sync, Start, StartWait, Play, PlayEnd, Result, ResultEnd, FinalWait, Release
     }
 
-    public static bool CustomSkip = false;
+    internal enum SkipMode { Default, Custom, Advanced }
+    public static SkipMode Mode { get; private set; }
     public static bool SkipButton = false;
     public static bool Force1Miss = false;
     public static int CustomAchivement = 0;
     
     private static bool _isSkip = false;
     private static bool _Miss = false;
+
+    public static void SelectMode(SkipMode mode)
+    {
+        if (mode == Mode) return;
+        AdvancedSkip.Leave();
+        Mode = mode;
+    }
+
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(GameProcess), "OnRelease")]
+    public static void EndTrack() => AdvancedSkip.Leave();
 
     private static bool MarkConnectSlideJudged(NoteData note)
     {
@@ -40,6 +52,10 @@ internal class FastSkip
     [HarmonyPatch(typeof(GameProcess), "OnUpdate")]
     public static void Skip(GameProcess __instance)
     {
+        bool clicked = SkipButton;
+        SkipButton = false;
+        bool advanced = Mode == SkipMode.Advanced;
+        bool pausedForSkip = false;
         try
         {
             System.Type processBaseType = typeof(GameProcess).BaseType;
@@ -47,36 +63,65 @@ internal class FastSkip
             var UpdateSubbMonitorDataMethod = typeof(GameProcess).GetMethod("UpdateSubbMonitorData", BindingFlags.NonPublic | BindingFlags.Instance);
             var SetReleaseMethod = typeof(GameProcess).GetMethod("SetRelease", BindingFlags.NonPublic | BindingFlags.Instance);
             var IsPartyPlayMethod = typeof(GameProcess).GetMethod("IsPartyPlay", BindingFlags.NonPublic | BindingFlags.Instance);
+            if (advanced)
+            {
+                bool wasReady = AdvancedSkip.Ready;
+                AdvancedSkip.Update(__instance, _sequence == GameSequence.Play && !GameManager.IsNoteCheckMode, IsPartyPlayMethod);
+                if (!wasReady || !AdvancedSkip.Ready) return;
+            }
             var containerField = processBaseType.GetField("container", BindingFlags.NonPublic | BindingFlags.Instance);
             ProcessDataContainer container = (ProcessDataContainer)containerField.GetValue(__instance);
             if (_sequence >= GameSequence.Play && _sequence < GameSequence.Release && !GameManager.IsNoteCheckMode)
             {
                 _isSkip = false;
-                if (DebugInput.GetKeyDown(KeyCode.Space) || SkipButton)
+                if (DebugInput.GetKeyDown(KeyCode.Space) || clicked)
                 {
                     _isSkip = true;
                     GameMonitor[] monitors = (GameMonitor[])typeof(GameProcess).GetField("_monitors", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(__instance);
-                    if (CustomSkip)
+                    AdvancedChart[] plans = null;
+                    if (advanced)
+                    {
+                        plans = AdvancedSkip.Take(__instance, IsPartyPlayMethod);
+                        if (plans == null) return;
+                        if (monitors == null || monitors.Length > plans.Length ||
+                            plans.Any(p => p != null && (p.Player >= monitors.Length || monitors[p.Player] == null)) ||
+                            UpdateSubbMonitorDataMethod == null || SetReleaseMethod == null || container == null)
+                        {
+                            AdvancedSkip.Clear("Game not ready");
+                            return;
+                        }
+                    }
+                    if (Mode == SkipMode.Custom || advanced)
                     {
                         for (int i = 0; i < monitors.Length; i++)
                         {
+                            if (advanced && plans[i] == null) continue;
                             monitors[i].Seek(0);
                         }
                         NotesManager.StartPlay(0);
                         NotesManager.Pause(true);
-                        bool IsPartyPlay = (bool)IsPartyPlayMethod.Invoke(__instance, null);
+                        pausedForSkip = advanced;
+                        bool IsPartyPlay = !advanced && (bool)IsPartyPlayMethod.Invoke(__instance, null);
                         Singleton<GamePlayManager>.Instance.Initialize(IsPartyPlay);
                         uint maxCombo = 0u;
                         for (int i = 0; i < monitors.Length; i++)
                         {
-                            if (Singleton<UserDataManager>.Instance.GetUserData(i).IsEntry)
+                            if (advanced ? plans[i] != null : Singleton<UserDataManager>.Instance.GetUserData(i).IsEntry)
                             {
-                                monitors[i].ForceAchivement(CustomAchivement, 0);
+                                if (advanced) plans[i].Apply(Singleton<GamePlayManager>.Instance.GetGameScore(i));
+                                else monitors[i].ForceAchivement(CustomAchivement, 0);
                                 maxCombo += Singleton<GamePlayManager>.Instance.GetGameScore(i).MaxCombo;
                             }
                         }
-                        GameScoreList gameScore = Singleton<GamePlayManager>.Instance.GetGameScore(2);
-                        if (gameScore.IsEnable && !gameScore.IsHuman())
+                        if (advanced && plans[0]?.Cooperative == true)
+                        {
+                            var left = Singleton<GamePlayManager>.Instance.GetGameScore(0);
+                            var right = Singleton<GamePlayManager>.Instance.GetGameScore(1);
+                            left.CalcUpdateUtageSpecial(right);
+                            right.CalcUpdateUtageSpecial(left);
+                        }
+                        GameScoreList gameScore = advanced ? null : Singleton<GamePlayManager>.Instance.GetGameScore(2);
+                        if (gameScore != null && gameScore.IsEnable && !gameScore.IsHuman())
                         {
                             for (int i = 0; i < 2; i++)
                             {
@@ -90,7 +135,7 @@ internal class FastSkip
                         }
                         for (int i = 0; i < monitors.Length; i++)
                         {
-                            if (Singleton<UserDataManager>.Instance.GetUserData(i).IsEntry)
+                            if (advanced ? plans[i] != null : Singleton<UserDataManager>.Instance.GetUserData(i).IsEntry)
                             {
                                 Singleton<GamePlayManager>.Instance.GetGameScore(i).SetChain(maxCombo);
                             }
@@ -100,7 +145,7 @@ internal class FastSkip
                     {
                         for (int i = 0; i < monitors.Length; i++)
                         {
-                            if (Singleton<UserDataManager>.Instance.GetUserData(i).IsEntry)
+                            if (advanced ? plans[i] != null : Singleton<UserDataManager>.Instance.GetUserData(i).IsEntry)
                             {
                                 UpdateSubbMonitorDataMethod.Invoke(__instance, new object[] { i });
                                 Message[] message = (Message[])typeof(GameProcess).GetField("_message", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(__instance);
@@ -109,12 +154,20 @@ internal class FastSkip
                             }
                         }
                         SetReleaseMethod.Invoke(__instance, null);
-                        SkipButton = false;
+                        pausedForSkip = false;
                     }
                 }
             }
         }
-        catch (Exception e) { MelonLogger.Error(e); }
+        catch (Exception e)
+        {
+            if (advanced) AdvancedSkip.Clear(e is InvalidOperationException ? e.Message : "Advanced failed; check the log");
+            MelonLogger.Error(e);
+        }
+        finally
+        {
+            if (pausedForSkip) NotesManager.Pause(false);
+        }
     }
 
     [HarmonyPrefix]
