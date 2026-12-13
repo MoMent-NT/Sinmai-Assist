@@ -183,6 +183,7 @@ public class UserDataPanel
 
     private static void BatchUnlockMusic(long index, string minInput, string maxInput)
     {
+        const int excludedMusicId = 11879;
         try
         {
             var userData = Singleton<UserDataManager>.Instance.GetUserData(index);
@@ -200,7 +201,7 @@ public class UserDataPanel
             if (minId > maxId) (minId, maxId) = (maxId, minId);
 
             var ids = Singleton<DataManager>.Instance.GetMusics()
-                .Where(song => song.Key >= minId && song.Key <= maxId && song.Value != null)
+                .Where(song => song.Key >= minId && song.Key <= maxId && song.Key != excludedMusicId && song.Value != null)
                 .Select(song => song.Key)
                 .OrderBy(id => id);
             int unlocked = 0;

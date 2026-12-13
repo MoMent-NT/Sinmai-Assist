@@ -75,7 +75,8 @@ namespace SinmaiAssist.Config
         private IDeserializer CreateDeserializer()
         {
             var builder = new DeserializerBuilder()
-                .WithNamingConvention(CamelCaseNamingConvention.Instance);
+                .WithNamingConvention(CamelCaseNamingConvention.Instance)
+                .IgnoreUnmatchedProperties();
 
             if (_customConverter != null)
             {
