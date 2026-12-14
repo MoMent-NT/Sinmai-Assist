@@ -7,7 +7,7 @@ Sinmai-Assist 是一款通过 MelonLoader 加载的 maimai DX（`Sinmai.exe`）�
 
 ## 安装与配置
 
-1. 从 [Releases](https://github.com/MoMent-NT/Sinmai-Assist/releases) 下载 `Sinmai-Assist.dll`。预编译文件适用于 **SDGB 1.60**，其他版本请使用对应版本的游戏引用[自行构建](#自行构建)。
+1. 从 [Releases](https://github.com/MoMent-NT/Sinmai-Assist/releases) 下载 `Sinmai-Assist.dll`。预编译文件适用于 **SDGB 1.60**，其他版本请使用对应版本的游戏[自行构建](#自行构建)。
 2. 将 DLL 放入游戏目录下的 `Mods` 文件夹，启动游戏。首次加载时，模组会在 `Sinmai-Assist` 目录下生成 `Config.yml` 和 `KeyBindConfig.yml`。
 3. 在 `Config.yml` 中启用需要的功能，重启游戏后生效。配置项可参考[中文注释示例](./Config%20-%20zh_CN.yml)。加载旧配置时，模组会忽略无法识别的字段。
 4. 默认按 `Backspace` 显示或隐藏面板。面板、自动游玩和谱面控制的快捷键可在 `KeyBindConfig.yml` 中修改。
@@ -22,7 +22,7 @@ Sinmai-Assist 是一款通过 MelonLoader 加载的 maimai DX（`Sinmai.exe`）�
 | `Custom` | 输入 0 到 101 的整数达成率，可选强制加入一次 Miss。 |
 | `Advanced` | 在本地离线游玩时组合设置成绩目标，进入谱面后自动预览结果。 |
 
-### 高级模式
+### 高级模式（本分支附加功能）
 
 四个目标可独立开关，默认只启用达成率。修改目标后，面板会重新计算预览。只有找到符合条件的结果后，`Skip` 按钮才可用。
 
@@ -37,12 +37,12 @@ Sinmai-Assist 是一款通过 MelonLoader 加载的 maimai DX（`Sinmai.exe`）�
 
 ## 玩家数据（UserData）
 
-### 单曲与批量解锁
+### 单曲与**批量解锁**（批量解锁为本分支附加功能）
 
 - **单曲解锁（Unlock Music）**：输入一个乐曲 ID，点击 `Add`。
 - **批量解锁（Batch Unlock）**：在 `Range` 左右两栏输入起止 ID，点击 `Add`。范围包含两个端点，起止值填反时会自动交换。模组按 ID 从小到大处理曲库中存在的乐曲，并分别显示两侧成功解锁的曲目数。
 
-两种方式均先解锁基础难度。已解锁基础难度但尚未解锁 Master 的乐曲，再次操作时会解锁 Master 和 Re:Master。批量解锁会跳过 `011879`，单曲解锁不受此限制。
+两种方式均先解锁基础难度。已解锁基础难度但尚未解锁 Master 的乐曲，再次操作时会解锁 Master 和 Re:Master。批量解锁会跳过 `011879`（乱码曲），单曲解锁不受此限制（你会是那个小馋猫吗？）。
 
 ### 收藏品与备份
 
